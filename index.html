@@ -1,1 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Echoes of the Forgotten Realm - Enhanced Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --dark: #0a0806;
+    --deep: #120e09;
+    --panel: #1a1208;
+    --border: #3a2a10;
+    --text: #d4c4a0;
+    --muted: #7a6a50;
+    --red: #c0392b;
+    --green: #27ae60;
+    --blue: #2980b9;
+    --purple: #8e44ad;
+  }
 
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Crimson Text', serif;
+    font-size: 17px;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, .title-font { font-family: 'Cinzel', serif; }
+
+  #app {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  #title-screen {
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .game-title {
+    font-family: 'Cinzel', serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(201,168,76,0.5);
+    margin-bottom: 10px;
+  }
+
+  .game-subtitle {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-bottom: 50px;
+  }
+
+  .title-art {
+    font-size: 5rem;
+    margin-bottom: 40px;
+  }
+
+  .class-select {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 30px 0;
+  }
+
+  .class-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .class-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+  .class-card.selected { border-color: var(--gold); background: #1f1808; }
+
+  .class-icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .class-name { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--gold); }
+  .class-desc { font-size: 0.85rem; color: var(--muted); }
+  .class-stats { margin-top: 10px; font-size: 0.8rem; }
+
+  .btn {
+    background: linear-gradient(135deg, #2a1f08, #1a1208);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    padding: 14px 36px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.3s;
+    text-transform: uppercase;
+  }
+
+  .btn:hover {
+    background: linear-gradient(135deg, #3a2f10, #2a1f08);
+    transform: translateY(-2px);
+  }
+
+  .game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .player-info { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+  .player-name {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: 1.1rem;
+  }
+
+  .stat-bars { display: flex; flex-direction: column; gap: 4px; min-width: 160px; }
+
+  .stat-bar-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; }
+  .stat-label { width: 28px; color: var(--muted); }
+
+  .bar-bg {
+    flex: 1;
+    height: 10px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.5s ease;
+  }
+
+  .bar-hp { background: linear-gradient(90deg, #c0392b, #e74c3c); }
+  .bar-mp { background: linear-gradient(90deg, #2471a3, #3498db); }
+  .bar-xp { background: linear-gradient(90deg, #d68910, #f39c12); }
+
+  .stat-val { width: 50px; text-align: right; font-size: 0.8rem; color: var(--muted); }
+
+  .level-badge {
+    background: linear-gradient(135deg, #2a1f08, #3a2a10);
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    width: 44px; height: 44px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+
+  .level-badge .lv { font-size: 0.55rem; color: var(--muted); }
+  .level-badge .ln { font-size: 1rem; color: var(--gold); font-weight: 700; }
+
+  .game-layout {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 16px;
+  }
+
+  @media (max-width: 650px) {
+    .game-layout { grid-template-columns: 1fr; }
+  }
+
+  .scene-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .scene-header {
+    padding: 14px 18px;
+    background: linear-gradient(135deg, #1f1808, #150f06);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .scene-location {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+  }
+
+  .scene-text {
+    padding: 18px;
+    line-height: 1.8;
+    min-height: 100px;
+  }
+
+  .choices {
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .choice-btn {
+    background: rgba(201,168,76,0.06);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 4px;
+    font-family: 'Crimson Text', serif;
+    font-size: 1rem;
+  }
+
+  .choice-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(201,168,76,0.1);
+  }
+
+  .combat-panel {
+    padding: 18px;
+  }
+
+  .enemy-display {
+    text-align: center;
+    padding: 20px;
+    background: linear-gradient(180deg, #120e09, #0a0806);
+    border-radius: 6px;
+    margin-bottom: 16px;
+  }
+
+  .enemy-art { font-size: 4rem; margin-bottom: 8px; }
+  .enemy-name { font-family: 'Cinzel', serif; color: var(--red); font-size: 1.2rem; }
+
+  .combat-log {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px;
+    height: 150px;
+    overflow-y: auto;
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+  }
+
+  .log-hit { color: #e74c3c; }
+  .log-player { color: #f39c12; }
+  .log-heal { color: #27ae60; }
+  .log-crit { color: #e67e22; font-weight: bold; }
+  .log-victory { color: var(--gold); }
+
+  .combat-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .combat-actions button {
+    padding: 10px;
+    font-size: 0.9rem;
+  }
+
+  .side-panel { display: flex; flex-direction: column; gap: 16px; }
+
+  .panel-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .panel-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--gold);
+    padding: 10px 14px;
+    background: rgba(201,168,76,0.06);
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+  }
+
+  .stats-list { padding: 12px 14px; }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 0.9rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .inventory-grid {
+    padding: 10px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .inv-slot {
+    aspect-ratio: 1;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .inv-slot:hover { border-color: var(--gold); }
+  .inv-slot.equipped { border-color: var(--gold); background: rgba(201,168,76,0.15); }
+
+  .inv-count {
+    position: absolute;
+    bottom: 2px;
+    right: 4px;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  .quest-list { padding: 10px 14px; }
+  .quest-item {
+    padding: 6px 0;
+    font-size: 0.85rem;
+    display: flex;
+    gap: 8px;
+  }
+  .quest-dot { color: var(--gold); }
+  .quest-done { text-decoration: line-through; color: var(--muted); }
+
+  .notif {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #1f1808;
+    border: 1px solid var(--gold);
+    padding: 12px 18px;
+    border-radius: 6px;
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    z-index: 1000;
+    animation: slideIn 0.3s ease, fadeOut 0.5s ease 2.5s forwards;
+  }
+
+  .name-input {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-bottom: 2px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    font-size: 1.4rem;
+    text-align: center;
+    padding: 10px 20px;
+    width: 100%;
+    max-width: 300px;
+    outline: none;
+  }
+
+  @keyframes slideIn {
+    from { transform: translateX(20px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  @keyframes fadeOut {
+    to { opacity: 0; transform: translateX(20px); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="title-screen" class="screen active">
+    <div class="title-art">⚔️🐉🗡️</div>
+    <div class="game-title">Echoes of the<br>Forgotten Realm</div>
+    <div class="game-subtitle">Enhanced Edition</div>
+
+    <div style="margin-bottom:20px;">
+      <input type="text" class="name-input" id="player-name-input" placeholder="Enter Your Name" maxlength="16">
+    </div>
+
+    <div style="margin-bottom: 16px; font-family:'Cinzel',serif; color:var(--muted);">CHOOSE YOUR CLASS</div>
+    <div class="class-select" id="class-select">
+      <div class="class-card" data-class="warrior">
+        <div class="class-icon">🛡️</div>
+        <div class="class-name">Warrior</div>
+        <div class="class-desc">High health and defense. Unbreakable.</div>
+        <div class="class-stats">❤️ 130 HP | ⚔️ 18 ATK | 🛡️ 15 DEF</div>
+      </div>
+      <div class="class-card" data-class="mage">
+        <div class="class-icon">🔮</div>
+        <div class="class-name">Mage</div>
+        <div class="class-desc">Powerful spells. Devastating magic.</div>
+        <div class="class-stats">❤️ 75 HP | ⚔️ 10 ATK | 🔥 25 MAGIC</div>
+      </div>
+      <div class="class-card" data-class="rogue">
+        <div class="class-icon">🗡️</div>
+        <div class="class-name">Rogue</div>
+        <div class="class-desc">High crit chance. Swift strikes.</div>
+        <div class="class-stats">❤️ 90 HP | ⚔️ 15 ATK | 💥 25% CRIT</div>
+      </div>
+      <div class="class-card" data-class="paladin">
+        <div class="class-icon">⚔️</div>
+        <div class="class-name">Paladin</div>
+        <div class="class-desc">Holy warrior. Heals in battle.</div>
+        <div class="class-stats">❤️ 110 HP | ⚔️ 16 ATK | 🛡️ 12 DEF</div>
+      </div>
+    </div>
+
+    <br>
+    <button class="btn" id="start-btn">Begin Your Legend</button>
+  </div>
+
+  <div id="game-screen" class="screen">
+    <div class="game-header">
+      <div class="player-info">
+        <div class="level-badge">
+          <span class="lv">LV</span>
+          <span class="ln" id="hud-level">1</span>
+        </div>
+        <div>
+          <div class="player-name" id="hud-name">Hero</div>
+          <div style="font-size:0.8rem; color:var(--muted)" id="hud-class">Warrior</div>
+        </div>
+        <div class="stat-bars">
+          <div class="stat-bar-wrap">
+            <span class="stat-label">❤️</span>
+            <div class="bar-bg"><div class="bar-fill bar-hp" id="bar-hp"></div></div>
+            <span class="stat-val" id="val-hp">0/0</span>
+          </div>
+          <div class="stat-bar-wrap">
+            <span class="stat-label">✨</span>
+            <div class="bar-bg"><div class="bar-fill bar-xp" id="bar-xp"></div></div>
+            <span class="stat-val" id="val-xp">0/100</span>
+          </div>
+        </div>
+      </div>
+      <div class="gold-display">🪙 <span id="hud-gold">50</span></div>
+    </div>
+
+    <div class="game-layout">
+      <div>
+        <div class="scene-panel" id="scene-panel">
+          <div class="scene-header">
+            <span class="scene-location" id="scene-location">Loading...</span>
+            <span id="scene-icon">🏰</span>
+          </div>
+          <div class="scene-text" id="scene-text">Loading...</div>
+          <div class="choices" id="choices"></div>
+        </div>
+
+        <div class="scene-panel" id="combat-panel" style="display:none; margin-top:16px;">
+          <div class="scene-header">
+            <span class="scene-location">⚔️ BATTLE ⚔️</span>
+          </div>
+          <div class="combat-panel">
+            <div class="enemy-display">
+              <div class="enemy-art" id="enemy-art">👹</div>
+              <div class="enemy-name" id="enemy-name">Enemy</div>
+              <div class="stat-bar-wrap">
+                <span class="stat-label">❤️</span>
+                <div class="bar-bg"><div class="bar-fill bar-hp" id="enemy-hp-bar"></div></div>
+                <span class="stat-val" id="enemy-hp-val">0/0</span>
+              </div>
+            </div>
+            <div class="combat-log" id="combat-log"></div>
+            <div class="combat-actions">
+              <button class="btn" onclick="combatAttack()">⚔️ Attack</button>
+              <button class="btn" onclick="combatSkill()">✨ Skill</button>
+              <button class="btn" onclick="combatHeal()">💚 Heal</button>
+              <button class="btn" onclick="combatFlee()">🏃 Flee</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="panel-box">
+          <div class="panel-title">⚔️ Stats</div>
+          <div class="stats-list" id="stats-list"></div>
+        </div>
+        <div class="panel-box">
+          <div class="panel-title">🎒 Inventory</div>
+          <div class="inventory-grid" id="inventory-grid"></div>
+        </div>
+        <div class="panel-box">
+          <div class="panel-title">📜 Quests</div>
+          <div class="quest-list" id="quest-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// ENHANCED GAME DATA
+// ============================================================
+
+const CLASS_DATA = {
+  warrior: { name: 'Warrior', icon: '🛡️', hp: 130, atk: 18, def: 15, crit: 0.1, skill: 'Shield Slam', skillDesc: '2.5x damage' },
+  mage: { name: 'Mage', icon: '🔮', hp: 75, atk: 10, def: 8, crit: 0.12, skill: 'Fireball', skillDesc: '3x magic damage' },
+  rogue: { name: 'Rogue', icon: '🗡️', hp: 90, atk: 15, def: 10, crit: 0.25, skill: 'Backstab', skillDesc: '2x damage + high crit' },
+  paladin: { name: 'Paladin', icon: '⚔️', hp: 110, atk: 16, def: 12, crit: 0.1, skill: 'Holy Strike', skillDesc: '2x damage + heal' }
+};
+
+const ENEMIES = [
+  { name: 'Goblin', icon: '👺', hp: 35, atk: 8, def: 3, xp: 25, gold: [5, 12], desc: 'A sneaky green creature with a rusty dagger.' },
+  { name: 'Wolf', icon: '🐺', hp: 45, atk: 10, def: 4, xp: 35, gold: [8, 15], desc: 'A fierce beast with glowing eyes.' },
+  { name: 'Orc Warrior', icon: '👹', hp: 65, atk: 14, def: 6, xp: 55, gold: [12, 25], desc: 'A massive green brute wielding a battle axe.' },
+  { name: 'Dark Mage', icon: '🧙', hp: 50, atk: 18, def: 5, xp: 60, gold: [15, 30], desc: 'Casts dark spells from the shadows.' },
+  { name: 'Skeleton Knight', icon: '💀', hp: 80, atk: 16, def: 8, xp: 75, gold: [20, 40], desc: 'An undead warrior in rusty armor.' },
+  { name: 'Troll', icon: '🗿', hp: 100, atk: 20, def: 10, xp: 100, gold: [30, 60], desc: 'A massive troll that regenerates.' },
+  { name: 'Dragon', icon: '🐉', hp: 150, atk: 25, def: 12, xp: 200, gold: [80, 150], desc: 'A fearsome dragon breathing fire!' },
+  { name: 'Shadow Lord', icon: '😈', hp: 200, atk: 30, def: 15, xp: 300, gold: [150, 250], desc: 'The final boss of darkness!' }
+];
+
+const LOCATIONS = {
+  village: {
+    name: 'Millhaven Village',
+    icon: '🏘️',
+    desc: 'A peaceful village surrounded by walls. The elder greets you warmly.',
+    choices: [
+      { text: '🌲 Travel to Darkwood Forest', action: 'forest' },
+      { text: '🛒 Visit the Market', action: 'shop' },
+      { text: '🍺 Rest at Tavern', action: 'tavern' }
+    ]
+  },
+  forest: {
+    name: 'Darkwood Forest',
+    icon: '🌲',
+    desc: 'Ancient trees block the sunlight. You hear creatures moving in the shadows.',
+    choices: [
+      { text: '⚔️ Fight a Goblin', action: 'fight', enemy: 0 },
+      { text: '⚔️ Hunt a Wolf', action: 'fight', enemy: 1 },
+      { text: '🔙 Return to Village', action: 'village' }
+    ]
+  },
+  mountains: {
+    name: 'Frostfang Mountains',
+    icon: '⛰️',
+    desc: 'Snow-capped peaks tower above. The air is thin and cold.',
+    choices: [
+      { text: '⚔️ Battle an Orc Warrior', action: 'fight', enemy: 2 },
+      { text: '⚔️ Fight a Troll', action: 'fight', enemy: 5 },
+      { text: '🔙 Return to Village', action: 'village' }
+    ]
+  },
+  castle: {
+    name: 'Shadowfen Castle',
+    icon: '🏰',
+    desc: 'A dark castle looms ahead. Evil energy radiates from within.',
+    choices: [
+      { text: '⚔️ Fight a Skeleton Knight', action: 'fight', enemy: 4 },
+      { text: '⚔️ Challenge the Shadow Lord', action: 'fight', enemy: 7 },
+      { text: '🔙 Return to Village', action: 'village' }
+    ]
+  },
+  shop: {
+    name: 'Wandering Market',
+    icon: '🛒',
+    desc: 'A merchant displays rare goods and potions.',
+    choices: [
+      { text: '🧪 Buy Health Potion (20 gold)', action: 'buyPotion' },
+      { text: '⚔️ Buy Iron Sword (50 gold, +5 ATK)', action: 'buySword' },
+      { text: '🛡️ Buy Steel Shield (40 gold, +4 DEF)', action: 'buyShield' },
+      { text: '🔙 Leave', action: 'village' }
+    ]
+  },
+  tavern: {
+    name: 'The Silver Flagon',
+    icon: '🍺',
+    desc: 'Warm firelight and cheerful songs fill the air.',
+    choices: [
+      { text: '😴 Rest for 15 gold (Full Heal)', action: 'rest' },
+      { text: '🗣️ Listen to Rumors', action: 'rumors' },
+      { text: '🔙 Leave', action: 'village' }
+    ]
+  }
+};
+
+// ============================================================
+// GAME STATE
+// ============================================================
+
+let gameState = {
+  name: 'Hero',
+  class: 'warrior',
+  level: 1,
+  hp: 100,
+  maxHp: 100,
+  atk: 15,
+  def: 10,
+  crit: 0.1,
+  xp: 0,
+  xpNext: 100,
+  gold: 50,
+  weapon: null,
+  armor: null,
+  inventory: { '🧪': 2 },
+  quests: ['Defeat the Shadow Lord'],
+  completedQuests: [],
+  location: 'village'
+};
+
+let currentEnemy = null;
+let selectedClass = null;
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+
+function initGame() {
+  const classData = CLASS_DATA[gameState.class];
+  gameState.maxHp = classData.hp;
+  gameState.hp = classData.hp;
+  gameState.atk = classData.atk;
+  gameState.def = classData.def;
+  gameState.crit = classData.crit;
+  gameState.xp = 0;
+  gameState.level = 1;
+  gameState.xpNext = 100;
+  gameState.gold = 50;
+  gameState.inventory = { '🧪': 2 };
+  
+  updateUI();
+  loadLocation('village');
+}
+
+function updateUI() {
+  document.getElementById('hud-name').innerHTML = `${gameState.name} <span style="font-size:0.8rem">(${CLASS_DATA[gameState.class].icon})</span>`;
+  document.getElementById('hud-class').textContent = CLASS_DATA[gameState.class].name;
+  document.getElementById('hud-level').textContent = gameState.level;
+  document.getElementById('hud-gold').textContent = gameState.gold;
+  
+  const hpPercent = (gameState.hp / gameState.maxHp) * 100;
+  const xpPercent = (gameState.xp / gameState.xpNext) * 100;
+  document.getElementById('bar-hp').style.width = hpPercent + '%';
+  document.getElementById('bar-xp').style.width = xpPercent + '%';
+  document.getElementById('val-hp').textContent = Math.floor(gameState.hp) + '/' + gameState.maxHp;
+  document.getElementById('val-xp').textContent = gameState.xp + '/' + gameState.xpNext;
+  
+  document.getElementById('stats-list').innerHTML = `
+    <div class="stat-row"><span>⚔️ Attack</span><span>${gameState.atk}</span></div>
+    <div class="stat-row"><span>🛡️ Defense</span><span>${gameState.def}</span></div>
+    <div class="stat-row"><span>💥 Critical</span><span>${Math.round(gameState.crit * 100)}%</span></div>
+    <div class="stat-row"><span>✨ Skill</span><span>${CLASS_DATA[gameState.class].skill}</span></div>
+  `;
+  
+  renderInventory();
+  renderQuests();
+}
+
+function renderInventory() {
+  const grid = document.getElementById('inventory-grid');
+  grid.innerHTML = '';
+  const items = Object.entries(gameState.inventory);
+  
+  for (let i = 0; i < 12; i++) {
+    if (i < items.length && items[i][1] > 0) {
+      const [icon, count] = items[i];
+      const slot = document.createElement('div');
+      slot.className = 'inv-slot';
+      if ((gameState.weapon === icon) || (gameState.armor === icon)) slot.classList.add('equipped');
+      slot.innerHTML = icon + (count > 1 ? `<span class="inv-count">${count}</span>` : '');
+      slot.onclick = () => useItem(icon);
+      grid.appendChild(slot);
+    } else {
+      const empty = document.createElement('div');
+      empty.className = 'inv-slot';
+      grid.appendChild(empty);
+    }
+  }
+}
+
+function renderQuests() {
+  const list = document.getElementById('quest-list');
+  const all = [
+    ...gameState.quests.map(q => ({ text: q, done: false })),
+    ...gameState.completedQuests.map(q => ({ text: q, done: true }))
+  ];
+  
+  if (all.length === 0) {
+    list.innerHTML = '<div style="color:var(--muted);">No quests.</div>';
+    return;
+  }
+  
+  list.innerHTML = all.map(q => `
+    <div class="quest-item ${q.done ? 'quest-done' : ''}">
+      <span class="quest-dot">${q.done ? '✓' : '◆'}</span>
+      <span>${q.text}</span>
+    </div>
+  `).join('');
+}
+
+function notify(msg) {
+  const n = document.createElement('div');
+  n.className = 'notif';
+  n.textContent = msg;
+  document.body.appendChild(n);
+  setTimeout(() => n.remove(), 3000);
+}
+
+// ============================================================
+// LOCATION SYSTEM
+// ============================================================
+
+function loadLocation(locationId) {
+  gameState.location = locationId;
+  const loc = LOCATIONS[locationId];
+  if (!loc) return;
+  
+  document.getElementById('scene-panel').style.display = '';
+  document.getElementById('combat-panel').style.display = 'none';
+  document.getElementById('scene-location').textContent = loc.name;
+  document.getElementById('scene-icon').textContent = loc.icon;
+  document.getElementById('scene-text').textContent = loc.desc;
+  
+  const choicesDiv = document.getElementById('choices');
+  choicesDiv.innerHTML = '';
+  
+  loc.choices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = choice.text;
+    btn.onclick = () => {
+      if (choice.action === 'fight') startCombat(choice.enemy);
+      else if (choice.action === 'village') loadLocation('village');
+      else if (choice.action === 'forest') loadLocation('forest');
+      else if (choice.action === 'mountains') loadLocation('mountains');
+      else if (choice.action === 'castle') loadLocation('castle');
+      else if (choice.action === 'shop') loadLocation('shop');
+      else if (choice.action === 'tavern') loadLocation('tavern');
+      else if (choice.action === 'buyPotion') buyPotion();
+      else if (choice.action === 'buySword') buySword();
+      else if (choice.action === 'buyShield') buyShield();
+      else if (choice.action === 'rest') restHeal();
+      else if (choice.action === 'rumors') showRumors();
+    };
+    choicesDiv.appendChild(btn);
+  });
+}
+
+function buyPotion() {
+  if (gameState.gold >= 20) {
+    gameState.gold -= 20;
+    gameState.inventory['🧪'] = (gameState.inventory['🧪'] || 0) + 1;
+    notify('🧪 Bought Health Potion!');
+    updateUI();
+  } else {
+    notify('❌ Not enough gold!');
+  }
+  loadLocation('shop');
+}
+
+function buySword() {
+  if (gameState.gold >= 50) {
+    gameState.gold -= 50;
+    gameState.atk += 5;
+    gameState.weapon = '⚔️';
+    notify('⚔️ Equipped Iron Sword! +5 ATK');
+    updateUI();
+  } else {
+    notify('❌ Not enough gold!');
+  }
+  loadLocation('shop');
+}
+
+function buyShield() {
+  if (gameState.gold >= 40) {
+    gameState.gold -= 40;
+    gameState.def += 4;
+    gameState.armor = '🛡️';
+    notify('🛡️ Equipped Steel Shield! +4 DEF');
+    updateUI();
+  } else {
+    notify('❌ Not enough gold!');
+  }
+  loadLocation('shop');
+}
+
+function restHeal() {
+  if (gameState.gold >= 15) {
+    gameState.gold -= 15;
+    gameState.hp = gameState.maxHp;
+    notify('😴 Fully restored!');
+    updateUI();
+  } else {
+    notify('❌ Need 15 gold to rest!');
+  }
+  loadLocation('tavern');
+}
+
+function showRumors() {
+  const rumors = [
+    '👹 "A powerful Shadow Lord lurks in the castle!"',
+    '🐉 "A dragon guards treasure in the mountains!"',
+    '⚔️ "The merchant sells magical weapons..."',
+    '💀 "Skeletons rise at midnight in the graveyard!"'
+  ];
+  notify(rumors[Math.floor(Math.random() * rumors.length)]);
+  loadLocation('tavern');
+}
+
+// ============================================================
+// COMBAT SYSTEM
+// ============================================================
+
+function startCombat(enemyIndex) {
+  const enemy = { ...ENEMIES[enemyIndex], currentHp: ENEMIES[enemyIndex].hp };
+  currentEnemy = enemy;
+  
+  document.getElementById('scene-panel').style.display = 'none';
+  document.getElementById('combat-panel').style.display = '';
+  document.getElementById('enemy-art').textContent = enemy.icon;
+  document.getElementById('enemy-name').textContent = enemy.name;
+  
+  updateEnemyHP();
+  
+  const log = document.getElementById('combat-log');
+  log.innerHTML = `<div class="log-victory">⚔️ A ${enemy.name} appears! ⚔️</div>`;
+  log.innerHTML += `<div>${enemy.desc}</div>`;
+}
+
+function updateEnemyHP() {
+  if (!currentEnemy) return;
+  const pct = (currentEnemy.currentHp / currentEnemy.hp) * 100;
+  document.getElementById('enemy-hp-bar').style.width = pct + '%';
+  document.getElementById('enemy-hp-val').textContent = Math.floor(currentEnemy.currentHp) + '/' + currentEnemy.hp;
+}
+
+function addCombatLog(msg, type = '') {
+  const log = document.getElementById('combat-log');
+  log.innerHTML += `<div class="${type}">${msg}</div>`;
+  log.scrollTop = log.scrollHeight;
+}
+
+function combatAttack() {
+  if (!currentEnemy) return;
+  
+  const isCrit = Math.random() < gameState.crit;
+  let damage = Math.floor(Math.random() * gameState.atk) + 10;
+  if (isCrit) damage = Math.floor(damage * 1.8);
+  
+  damage = Math.max(1, damage - Math.floor(currentEnemy.def / 2));
+  currentEnemy.currentHp -= damage;
+  
+  if (isCrit) {
+    addCombatLog(`💥 CRITICAL! You deal ${damage} damage!`, 'log-crit');
+  } else {
+    addCombatLog(`⚔️ You hit ${currentEnemy.name} for ${damage} damage!`, 'log-player');
+  }
+  
+  updateEnemyHP();
+  
+  if (currentEnemy.currentHp <= 0) {
+    endCombat(true);
+    return;
+  }
+  
+  enemyTurn();
+}
+
+function combatSkill() {
+  if (!currentEnemy) return;
+  
+  const skill = CLASS_DATA[gameState.class].skill;
+  let damage = Math.floor(Math.random() * gameState.atk) + 15;
+  damage = Math.floor(damage * 2);
+  
+  currentEnemy.currentHp -= damage;
+  addCombatLog(`✨ ${skill}! Deals ${damage} damage!`, 'log-heal');
+  
+  updateEnemyHP();
+  
+  if (gameState.class === 'paladin') {
+    const heal = Math.floor(Math.random() * 20) + 15;
+    gameState.hp = Math.min(gameState.maxHp, gameState.hp + heal);
+    addCombatLog(`💚 Holy light heals you for ${heal} HP!`, 'log-heal');
+    updateUI();
+  }
+  
+  if (currentEnemy.currentHp <= 0) {
+    endCombat(true);
+    return;
+  }
+  
+  enemyTurn();
+}
+
+function combatHeal() {
+  if (gameState.inventory['🧪'] > 0) {
+    gameState.inventory['🧪']--;
+    const heal = 40;
+    gameState.hp = Math.min(gameState.maxHp, gameState.hp + heal);
+    addCombatLog(`💚 Used Health Potion! Restored ${heal} HP.`, 'log-heal');
+    updateUI();
+    renderInventory();
+    enemyTurn();
+  } else {
+    addCombatLog('❌ No Health Potions!', 'log-miss');
+  }
+}
+
+function combatFlee() {
+  if (Math.random() < 0.5) {
+    addCombatLog('🏃 Successfully fled!', 'log-heal');
+    document.getElementById('combat-panel').style.display = 'none';
+    document.getElementById('scene-panel').style.display = '';
+    loadLocation('village');
+  } else {
+    addCombatLog('❌ Failed to flee!', 'log-miss');
+    enemyTurn();
+  }
+}
+
+function enemyTurn() {
+  if (!currentEnemy || currentEnemy.currentHp <= 0) return;
+  
+  let damage = Math.floor(Math.random() * currentEnemy.atk) + 5;
+  damage = Math.max(1, damage - Math.floor(gameState.def / 3));
+  
+  gameState.hp -= damage;
+  addCombatLog(`👹 ${currentEnemy.name} hits you for ${damage} damage!`, 'log-hit');
+  updateUI();
+  
+  if (gameState.hp <= 0) {
+    gameOver();
+  }
+}
+
+function endCombat(won) {
+  if (!won || !currentEnemy) return;
+  
+  const xpGain = currentEnemy.xp;
+  const goldGain = Math.floor(Math.random() * (currentEnemy.gold[1] - currentEnemy.gold[0] + 1) + currentEnemy.gold[0]);
+  
+  gameState.xp += xpGain;
+  gameState.gold += goldGain;
+  
+  addCombatLog(`🏆 Victory! +${xpGain} XP, +${goldGain} Gold!`, 'log-victory');
+  
+  // Random loot
+  if (Math.random() < 0.3) {
+    gameState.inventory['🧪'] = (gameState.inventory['🧪'] || 0) + 1;
+    addCombatLog(`🎁 Found a Health Potion!`, 'log-victory');
+  }
+  
+  // Level up
+  while (gameState.xp >= gameState.xpNext) {
+    gameState.xp -= gameState.xpNext;
+    gameState.level++;
+    gameState.xpNext = Math.floor(gameState.xpNext * 1.3);
+    gameState.maxHp = Math.floor(gameState.maxHp * 1.15);
+    gameState.hp = gameState.maxHp;
+    gameState.atk = Math.floor(gameState.atk * 1.1);
+    gameState.def = Math.floor(gameState.def * 1.05);
+    addCombatLog(`🎉 LEVEL UP! You are now level ${gameState.level}!`, 'log-victory');
+  }
+  
+  // Check quest completion
+  if (currentEnemy.name === 'Shadow Lord') {
+    gameState.completedQuests.push('Defeat the Shadow Lord');
+    gameState.quests = gameState.quests.filter(q => q !== 'Defeat the Shadow Lord');
+    addCombatLog(`🌟 QUEST COMPLETE! The Shadow Lord is defeated! 🌟`, 'log-victory');
+  }
+  
+  updateUI();
+  renderQuests();
+  
+  setTimeout(() => {
+    document.getElementById('combat-panel').style.display = 'none';
+    document.getElementById('scene-panel').style.display = '';
+    loadLocation(gameState.location);
+  }, 2000);
+}
+
+function gameOver() {
+  addCombatLog('💀 YOU HAVE BEEN DEFEATED! 💀', 'log-hit');
+  addCombatLog('Game Over. Refresh to play again.', 'log-miss');
+  document.querySelectorAll('.combat-actions button').forEach(btn => btn.disabled = true);
+}
+
+function useItem(icon) {
+  if (icon === '🧪' && gameState.inventory[icon] > 0) {
+    gameState.inventory[icon]--;
+    gameState.hp = Math.min(gameState.maxHp, gameState.hp + 40);
+    notify(`💚 Used Health Potion!`);
+    updateUI();
+    renderInventory();
+  }
+}
+
+// ============================================================
+// TITLE SCREEN
+// ============================================================
+
+document.querySelectorAll('.class-card').forEach(card => {
+  card.addEventListener('click', function() {
+    document.querySelectorAll('.class-card').forEach(c => c.classList.remove('selected'));
+    this.classList.add('selected');
+    selectedClass = this.dataset.class;
+  });
+});
+
+document.getElementById('start-btn').addEventListener('click', () => {
+  if (!selectedClass) {
+    alert('Please select a class!');
+    return;
+  }
+  
+  const nameInput = document.getElementById('player-name-input');
+  gameState.name = nameInput.value.trim() || 'Hero';
+  gameState.class = selectedClass;
+  
+  initGame();
+  
+  document.getElementById('title-screen').classList.remove('active');
+  document.getElementById('game-screen').classList.add('active');
+});
+
+// Pre-select warrior
+document.querySelector('.class-card')?.classList.add('selected');
+selectedClass = 'warrior';
+</script>
+</body>
+</html>
